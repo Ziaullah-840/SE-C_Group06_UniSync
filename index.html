@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UniSync — Student Societies &amp; Campus Events</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-base=".">
+  <header id="site-header"></header>
+
+  <main id="main-content" tabindex="-1"></main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/access.js"></script>
+  <script src="js/site.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var Data = window.UniSyncData;
+      var Access = window.UniSyncAccess;
+      var Site = window.UniSyncSite;
+      var mainEl = document.getElementById('main-content');
+
+      function getQueryState() {
+        var params = new URLSearchParams(window.location.search);
+        return {
+          view: (params.get('view') || 'home').toLowerCase(),
+          societyId: params.get('society') || ''
+        };
+      }
+
+      function formatSpotsBadge(stats) {
+        if (stats.isFull) {
+          return '<span class="badge badge-full">Full · 0 / ' + stats.capacity + ' spots</span>';
+        }
+        return '<span class="badge badge-open">' + stats.remaining + ' / ' + stats.capacity + ' spots left</span>';
+      }
+
+      function renderHomeView() {
+        var societies = Data.getSocieties();
+        var profile = Access.getActiveProfile();
+        var routes = Site.getNavigationContract();
+
+        var bandActionHtml = profile
+          ? '<a class="btn btn-primary" href="' + Site.escapeHtml(routes.events) + '">View Campus Events</a>' +
+            '<a class="btn btn-secondary" href="#how-to-join">How do I join?</a>'
+          : '<a class="btn btn-primary" href="' + Site.escapeHtml(routes.events) + '">Campus Events</a>' +
+            '<a class="btn btn-secondary" href="' + Site.escapeHtml(routes.register) + '">Create Account</a>' +
+            '<a class="btn btn-secondary" href="#how-to-join">How do I join?</a>';
+
+        var cardsHtml = societies.map(function (soc) {
+          var stats = Access.getEventStats(soc.event.id);
+          var joinedChoice = profile && profile.joins ? profile.joins[soc.id] : '';
+          var joinedBadge = joinedChoice
+            ? '<span class="badge badge-joined">Joined: ' + Site.escapeHtml(joinedChoice) + '</span>'
+            : '';
+
+          return (
+            '<article class="card" id="society-' + Site.escapeHtml(soc.id) + '">' +
+              '<div class="card-top">' +
+                '<h3 class="card-title">' + Site.escapeHtml(soc.name) + '</h3>' +
+                formatSpotsBadge(stats) +
+              '</div>' +
+              '<p class="card-desc">' + Site.escapeHtml(soc.description) + '</p>' +
+              (joinedBadge ? '<div>' + joinedBadge + '</div>' : '') +
+              '<div class="card-meta">' +
+                '<p><strong>Next event:</strong> ' + Site.escapeHtml(soc.event.title) + '</p>' +
+                '<p>' + Site.escapeHtml(soc.event.date) + ' · ' + Site.escapeHtml(soc.event.time) + ' · ' + Site.escapeHtml(soc.event.location) + '</p>' +
+                '<p><strong>Note:</strong> ' + Site.escapeHtml(soc.event.note) + '</p>' +
+              '</div>' +
+              '<div class="card-choices" aria-label="Join options">' +
+                soc.joinChoices.map(function (choice) {
+                  return '<span class="choice-chip">' + Site.escapeHtml(choice) + '</span>';
+                }).join('') +
+              '</div>' +
+              '<div class="card-actions">' +
+                '<a class="btn btn-secondary btn-sm" href="' + Site.escapeHtml(routes.societyAbout(soc.id)) + '">About</a>' +
+                '<a class="btn btn-secondary btn-sm" href="' + Site.escapeHtml(routes.societyEvents(soc.id)) + '">Events</a>' +
+                '<a class="btn btn-primary btn-sm" href="' + Site.escapeHtml(routes.societyJoin(soc.id)) + '">Join</a>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+
+        mainEl.innerHTML =
+          '<section class="page-band">' +
+            '<div class="container">' +
+              '<h1>Find Your Student Society</h1>' +
+              '<p>Explore all four UniSync campus societies, pick how you want to participate, and reserve a spot at upcoming sessions.</p>' +
+              '<div class="band-actions">' + bandActionHtml + '</div>' +
+            '</div>' +
+          '</section>' +
+          '<section class="page-section" id="societies" aria-labelledby="societies-heading">' +
+            '<div class="container">' +
+              '<div class="section-header">' +
+                '<div>' +
+                  '<h2 id="societies-heading">Campus Societies</h2>' +
+                  '<p class="section-subtitle">Choose About, Events, or Join on any society card to get started.</p>' +
+                '</div>' +
+                '<a class="btn btn-secondary btn-sm" href="' + Site.escapeHtml(routes.events) + '">All Campus Events</a>' +
+              '</div>' +
+              '<div class="society-grid">' + cardsHtml + '</div>' +
+            '</div>' +
+          '</section>' +
+          '<section class="how-band" id="how-to-join" aria-labelledby="how-join-heading">' +
+            '<div class="container">' +
+              '<h2 id="how-join-heading">How do I join?</h2>' +
+              '<p class="section-subtitle">Follow three quick steps to join a society and RSVP for campus events.</p>' +
+              '<div class="steps-grid">' +
+                '<div class="step-card">' +
+                  '<div class="step-number">1</div>' +
+                  '<h3>Create or Sign In to Your Account</h3>' +
+                  '<p>Register with your name, student ID, and university email, or log in using the demo code <strong>2026</strong>.</p>' +
+                '</div>' +
+                '<div class="step-card">' +
+                  '<div class="step-number">2</div>' +
+                  '<h3>Choose a Society Activity</h3>' +
+                  '<p>Open <strong>Join</strong> on any society card and pick one of the two activity options that fit your interests.</p>' +
+                '</div>' +
+                '<div class="step-card">' +
+                  '<div class="step-number">3</div>' +
+                  '<h3>RSVP on Campus Events</h3>' +
+                  '<p>Visit <a href="' + Site.escapeHtml(routes.events) + '">Campus Events</a> to check remaining capacity and reserve your seat.</p>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</section>';
+      }
+
+      function renderEventsView(selectedSocietyId) {
+        var societies = Data.getSocieties();
+        var filteredSocieties = selectedSocietyId
+          ? societies.filter(function (s) { return s.id === selectedSocietyId; })
+          : societies;
+
+        if (filteredSocieties.length === 0) {
+          filteredSocieties = societies;
+          selectedSocietyId = '';
+        }
+
+        var profile = Access.getActiveProfile();
+        var routes = Site.getNavigationContract();
+        var currentPathAndQuery = 'index.html?view=events' + (selectedSocietyId ? '&society=' + encodeURIComponent(selectedSocietyId) : '');
+        var loginNextUrl = routes.login + '?next=' + encodeURIComponent(currentPathAndQuery);
+
+        var filterHtml =
+          '<div class="filter-bar" role="navigation" aria-label="Filter events by society">' +
+            '<a class="filter-pill' + (!selectedSocietyId ? ' is-active' : '') + '" href="index.html?view=events">All Societies</a>' +
+            societies.map(function (soc) {
+              var active = selectedSocietyId === soc.id;
+              return (
+                '<a class="filter-pill' + (active ? ' is-active' : '') + '" href="' + Site.escapeHtml(routes.societyEvents(soc.id)) + '">' +
+                  Site.escapeHtml(soc.name) +
+                '</a>'
+              );
+            }).join('') +
+          '</div>';
+
+        var subnavHtml = selectedSocietyId
+          ? Site.renderAboutEventsJoinNav(selectedSocietyId, 'events')
+          : '';
+
+        var eventCardsHtml = filteredSocieties.map(function (soc) {
+          var ev = soc.event;
+          var stats = Access.getEventStats(ev.id);
+          var actionButtonHtml = '';
+
+          if (!profile) {
+            actionButtonHtml =
+              '<a class="btn btn-primary btn-sm" href="' + Site.escapeHtml(loginNextUrl) + '">Sign in to RSVP</a>';
+          } else if (stats.userRsvped) {
+            actionButtonHtml =
+              '<button type="button" class="btn btn-secondary btn-sm js-rsvp-btn" data-event-id="' + Site.escapeHtml(ev.id) + '">Going · Cancel RSVP</button>';
+          } else if (stats.isFull) {
+            actionButtonHtml =
+              '<button type="button" class="btn btn-secondary btn-sm" disabled>Event Full (0 spots)</button>';
+          } else {
+            actionButtonHtml =
+              '<button type="button" class="btn btn-primary btn-sm js-rsvp-btn" data-event-id="' + Site.escapeHtml(ev.id) + '">RSVP to Event</button>';
+          }
+
+          return (
+            '<article class="card" id="event-' + Site.escapeHtml(ev.id) + '">' +
+              '<div class="card-top">' +
+                '<div>' +
+                  '<p class="section-subtitle" style="margin-top:0">' + Site.escapeHtml(soc.name) + '</p>' +
+                  '<h3 class="card-title">' + Site.escapeHtml(ev.title) + '</h3>' +
+                '</div>' +
+                formatSpotsBadge(stats) +
+              '</div>' +
+              '<div class="card-meta">' +
+                '<p><strong>Date &amp; Time:</strong> ' + Site.escapeHtml(ev.date) + ' · ' + Site.escapeHtml(ev.time) + '</p>' +
+                '<p><strong>Location:</strong> ' + Site.escapeHtml(ev.location) + '</p>' +
+                '<p><strong>Capacity:</strong> ' + stats.capacity + ' (' + stats.remaining + ' remaining)</p>' +
+                '<p><strong>Event note:</strong> ' + Site.escapeHtml(ev.note) + '</p>' +
+              '</div>' +
+              '<div class="card-actions">' +
+                actionButtonHtml +
+                '<a class="btn btn-secondary btn-sm" href="' + Site.escapeHtml(routes.societyAbout(soc.id)) + '">About</a>' +
+                '<a class="btn btn-secondary btn-sm" href="' + Site.escapeHtml(routes.societyJoin(soc.id)) + '">Join</a>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+
+        var tableRowsHtml = societies.map(function (soc) {
+          var ev = soc.event;
+          var stats = Access.getEventStats(ev.id);
+          return (
+            '<tr>' +
+              '<td><strong>' + Site.escapeHtml(soc.name) + '</strong></td>' +
+              '<td>' + Site.escapeHtml(ev.title) + '</td>' +
+              '<td>' + Site.escapeHtml(ev.date) + ' · ' + Site.escapeHtml(ev.time) + '<br>' + Site.escapeHtml(ev.location) + '</td>' +
+              '<td>' + stats.remaining + ' / ' + stats.capacity + '</td>' +
+              '<td>' + Site.escapeHtml(soc.joinChoices.join(' / ')) + '</td>' +
+              '<td>' + Site.escapeHtml(ev.note) + '</td>' +
+            '</tr>'
+          );
+        }).join('');
+
+        mainEl.innerHTML =
+          '<section class="page-band">' +
+            '<div class="container">' +
+              '<h1>Campus Events</h1>' +
+              '<p>Browse scheduled society sessions, review what to bring, and reserve your spot before capacity fills up.</p>' +
+              '<div class="band-actions">' +
+                '<a class="btn btn-secondary" href="' + Site.escapeHtml(routes.home) + '">Back to Home</a>' +
+              '</div>' +
+            '</div>' +
+          '</section>' +
+          '<section class="page-section">' +
+            '<div class="container">' +
+              subnavHtml +
+              filterHtml +
+              '<div id="events-feedback" aria-live="polite"></div>' +
+              '<div class="society-grid">' + eventCardsHtml + '</div>' +
+              '<div class="table-wrap">' +
+                '<table class="data-table">' +
+                  '<caption>Event &amp; Activity Schedule</caption>' +
+                  '<thead>' +
+                    '<tr>' +
+                      '<th scope="col">Society</th>' +
+                      '<th scope="col">Event</th>' +
+                      '<th scope="col">Schedule &amp; Venue</th>' +
+                      '<th scope="col">Spots Left / Capacity</th>' +
+                      '<th scope="col">Join Choices</th>' +
+                      '<th scope="col">Event Note</th>' +
+                    '</tr>' +
+                  '</thead>' +
+                  '<tbody>' + tableRowsHtml + '</tbody>' +
+                '</table>' +
+              '</div>' +
+            '</div>' +
+          '</section>';
+
+        mainEl.querySelectorAll('.js-rsvp-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var eventId = btn.getAttribute('data-event-id');
+            var result = Access.toggleRsvp(eventId);
+            if (!result.ok) {
+              var fb = document.getElementById('events-feedback');
+              if (fb) {
+                fb.innerHTML = '<div class="form-message is-error">' + Site.escapeHtml(result.error) + '</div>';
+              }
+              return;
+            }
+            renderCurrentRoute();
+          });
+        });
+      }
+
+      function renderAboutView(societyId) {
+        var society = Data.getSocietyById(societyId) || Data.getSocieties()[0];
+        var stats = Access.getEventStats(society.event.id);
+        var profile = Access.getActiveProfile();
+        var routes = Site.getNavigationContract();
+        var joinedChoice = profile && profile.joins ? profile.joins[society.id] : '';
+
+        mainEl.innerHTML =
+          '<section class="page-band">' +
+            '<div class="container">' +
+              '<h1>' + Site.escapeHtml(society.name) + '</h1>' +
+              '<p>' + Site.escapeHtml(society.description) + '</p>' +
+              '<div class="band-actions">' +
+                '<a class="btn btn-secondary" href="' + Site.escapeHtml(routes.home) + '">All Societies</a>' +
+              '</div>' +
+            '</div>' +
+          '</section>' +
+          '<section class="page-section">' +
+            '<div class="container">' +
+              Site.renderAboutEventsJoinNav(society.id, 'about') +
+              '<div class="card">' +
+                '<div class="card-top">' +
+                  '<h2 class="card-title">About ' + Site.escapeHtml(society.name) + '</h2>' +
+                  (joinedChoice
+                    ? '<span class="badge badge-joined">Joined: ' + Site.escapeHtml(joinedChoice) + '</span>'
+                    : formatSpotsBadge(stats)) +
+                '</div>' +
+                '<p class="card-desc">' + Site.escapeHtml(society.description) + '</p>' +
+                '<div class="card-meta">' +
+                  '<p><strong>Upcoming Event:</strong> ' + Site.escapeHtml(society.event.title) + '</p>' +
+                  '<p><strong>When &amp; Where:</strong> ' + Site.escapeHtml(society.event.date) + ' · ' + Site.escapeHtml(society.event.time) + ' · ' + Site.escapeHtml(society.event.location) + '</p>' +
+                  '<p><strong>Capacity:</strong> ' + stats.remaining + ' of ' + stats.capacity + ' spots remaining</p>' +
+                  '<p><strong>What to bring:</strong> ' + Site.escapeHtml(society.event.note) + '</p>' +
+                '</div>' +
+                '<div>' +
+                  '<p><strong>Two ways to join:</strong></p>' +
+                  '<div class="card-choices">' +
+                    society.joinChoices.map(function (c) {
+                      return '<span class="choice-chip">' + Site.escapeHtml(c) + '</span>';
+                    }).join('') +
+                  '</div>' +
+                '</div>' +
+                '<div class="card-actions">' +
+                  '<a class="btn btn-primary" href="' + Site.escapeHtml(routes.societyJoin(society.id)) + '">Join ' + Site.escapeHtml(society.name) + '</a>' +
+                  '<a class="btn btn-secondary" href="' + Site.escapeHtml(routes.societyEvents(society.id)) + '">View Event Details</a>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</section>';
+      }
+
+      function renderJoinView(societyId) {
+        var society = Data.getSocietyById(societyId) || Data.getSocieties()[0];
+        var profile = Access.getActiveProfile();
+        var routes = Site.getNavigationContract();
+        var currentChoice = profile && profile.joins ? profile.joins[society.id] : '';
+        var nextTarget = 'index.html?view=join&society=' + encodeURIComponent(society.id);
+
+        var bodyHtml = '';
+        if (!profile) {
+          bodyHtml =
+            '<div class="form-message is-error">' +
+              'Please <a href="' + Site.escapeHtml(routes.login + '?next=' + encodeURIComponent(nextTarget)) + '">login</a> or ' +
+              '<a href="' + Site.escapeHtml(routes.register + '?next=' + encodeURIComponent(nextTarget)) + '">register</a> to save your society membership.' +
+            '</div>';
+        } else {
+          bodyHtml =
+            '<form id="join-society-form">' +
+              '<div id="join-feedback" aria-live="polite">' +
+                (currentChoice
+                  ? '<div class="form-message is-success">Currently joined with: <strong>' + Site.escapeHtml(currentChoice) + '</strong></div>'
+                  : '') +
+              '</div>' +
+              '<fieldset style="border:0;padding:0;margin:0;">' +
+                '<legend class="form-label">Select how you would like to participate</legend>' +
+                '<div class="radio-group">' +
+                  society.joinChoices.map(function (choice, index) {
+                    var checked = currentChoice ? currentChoice === choice : index === 0;
+                    return (
+                      '<label class="radio-option">' +
+                        '<input type="radio" name="joinChoice" value="' + Site.escapeHtml(choice) + '"' + (checked ? ' checked' : '') + '>' +
+                        '<span><strong>' + Site.escapeHtml(choice) + '</strong></span>' +
+                      '</label>'
+                    );
+                  }).join('') +
+                '</div>' +
+              '</fieldset>' +
+              '<div class="card-actions" style="border-top:0;padding-top:0;">' +
+                '<button type="submit" class="btn btn-primary">' + (currentChoice ? 'Update Membership' : 'Confirm Join') + '</button>' +
+                (currentChoice
+                  ? '<button type="button" class="btn btn-secondary" id="leave-society-btn">Leave Society</button>'
+                  : '') +
+              '</div>' +
+            '</form>';
+        }
+
+        mainEl.innerHTML =
+          '<section class="page-band">' +
+            '<div class="container">' +
+              '<h1>Join ' + Site.escapeHtml(society.name) + '</h1>' +
+              '<p>' + Site.escapeHtml(society.description) + '</p>' +
+              '<div class="band-actions">' +
+                '<a class="btn btn-secondary" href="' + Site.escapeHtml(routes.home) + '">All Societies</a>' +
+              '</div>' +
+            '</div>' +
+          '</section>' +
+          '<section class="page-section">' +
+            '<div class="container">' +
+              Site.renderAboutEventsJoinNav(society.id, 'join') +
+              '<div class="card">' +
+                '<h2 class="card-title">Choose Your Activity</h2>' +
+                bodyHtml +
+              '</div>' +
+            '</div>' +
+          '</section>';
+
+        var joinForm = document.getElementById('join-society-form');
+        if (joinForm) {
+          joinForm.addEventListener('submit', function (evt) {
+            evt.preventDefault();
+            var selected = joinForm.querySelector('input[name="joinChoice"]:checked');
+            var result = Access.joinSociety(society.id, selected ? selected.value : '');
+            if (!result.ok) {
+              document.getElementById('join-feedback').innerHTML =
+                '<div class="form-message is-error">' + Site.escapeHtml(result.error) + '</div>';
+              return;
+            }
+            renderCurrentRoute();
+          });
+        }
+
+        var leaveBtn = document.getElementById('leave-society-btn');
+        if (leaveBtn) {
+          leaveBtn.addEventListener('click', function () {
+            Access.leaveSociety(society.id);
+            renderCurrentRoute();
+          });
+        }
+      }
+
+      function renderCurrentRoute() {
+        var state = getQueryState();
+        if (state.view === 'events') {
+          document.title = 'Campus Events — UniSync';
+          renderEventsView(state.societyId);
+        } else if (state.view === 'about') {
+          document.title = 'About Society — UniSync';
+          renderAboutView(state.societyId);
+        } else if (state.view === 'join') {
+          document.title = 'Join Society — UniSync';
+          renderJoinView(state.societyId);
+        } else {
+          document.title = 'UniSync — Student Societies & Campus Events';
+          renderHomeView();
+        }
+      }
+
+      window.onUniSyncSessionChange = function () {
+        renderCurrentRoute();
+      };
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', renderCurrentRoute);
+      } else {
+        renderCurrentRoute();
+      }
+    })();
+  </script>
+</body>
+</html>
