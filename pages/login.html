@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — UniSync</title>
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body data-base="..">
+  <header id="site-header"></header>
+
+  <main id="main-content" class="auth-section">
+    <div class="container">
+      <div class="auth-card">
+        <div class="auth-visual" id="auth-visual">
+          <p class="auth-visual-caption">Sign in to manage your societies and event RSVPs.</p>
+        </div>
+
+        <div class="auth-form-panel">
+          <h1>Sign In to UniSync</h1>
+          <p class="auth-subtitle">Enter your university email and the demo login code.</p>
+
+          <div id="login-message" aria-live="polite"></div>
+
+          <form id="login-form" novalidate>
+            <div class="form-group">
+              <label class="form-label" for="login-email">University Email</label>
+              <input class="form-input" id="login-email" name="email" type="email" autocomplete="email" required placeholder="e.g. student@university.edu">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="login-code">Login Code</label>
+              <input class="form-input" id="login-code" name="code" type="text" inputmode="numeric" required placeholder="2026">
+            </div>
+
+            <p class="form-note">The demo login code is <strong>2026</strong>.</p>
+
+            <button class="btn btn-primary" type="submit">Login</button>
+          </form>
+
+          <p class="auth-switch">Don't have an account? <a href="register.html" id="to-register-link">Register</a></p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/access.js"></script>
+  <script src="../js/site.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var Access = window.UniSyncAccess;
+      var Site = window.UniSyncSite;
+
+      function getNextUrl() {
+        var params = new URLSearchParams(window.location.search);
+        var next = params.get('next');
+        if (next && !/^[a-z]+:/i.test(next) && next.indexOf('//') !== 0) {
+          return Site.resolvePath(next);
+        }
+        return '../index.html';
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        var visualEl = document.getElementById('auth-visual');
+        if (visualEl) {
+          visualEl.insertAdjacentHTML('afterbegin', Site.getCommunityIllustrationSvg());
+        }
+
+        var params = new URLSearchParams(window.location.search);
+        var nextParam = params.get('next');
+        if (nextParam) {
+          var registerLink = document.getElementById('to-register-link');
+          if (registerLink) {
+            registerLink.href = 'register.html?next=' + encodeURIComponent(nextParam);
+          }
+        }
+
+        var activeProfile = Access.getActiveProfile();
+        var msgEl = document.getElementById('login-message');
+        if (activeProfile) {
+          msgEl.innerHTML =
+            '<div class="form-message is-success">Currently signed in as <strong>' +
+            Site.escapeHtml(activeProfile.name || activeProfile.email) +
+            '</strong>. You can switch accounts below or <a href="../index.html">return Home</a>.</div>';
+        }
+
+        var form = document.getElementById('login-form');
+        form.addEventListener('submit', function (evt) {
+          evt.preventDefault();
+          var result = Access.loginUser({
+            email: document.getElementById('login-email').value,
+            code: document.getElementById('login-code').value
+          });
+
+          if (!result.ok) {
+            var extra = result.needsRegister
+              ? ' <a href="register.html' + (nextParam ? '?next=' + encodeURIComponent(nextParam) : '') + '">Create an account</a>.'
+              : '';
+            msgEl.innerHTML = '<div class="form-message is-error">' + Site.escapeHtml(result.error) + extra + '</div>';
+            return;
+          }
+
+          msgEl.innerHTML = '<div class="form-message is-success">Signed in! Redirecting…</div>';
+          window.location.href = getNextUrl();
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

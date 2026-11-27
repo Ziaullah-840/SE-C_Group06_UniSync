@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register — UniSync</title>
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body data-base="..">
+  <header id="site-header"></header>
+
+  <main id="main-content" class="auth-section">
+    <div class="container">
+      <div class="auth-card">
+        <div class="auth-visual" id="auth-visual">
+          <p class="auth-visual-caption">Connect with campus societies, workshops, and student events.</p>
+        </div>
+
+        <div class="auth-form-panel">
+          <h1>Create Your Account</h1>
+          <p class="auth-subtitle">Join Our University Community!</p>
+
+          <div id="register-message" aria-live="polite"></div>
+
+          <form id="register-form" novalidate>
+            <div class="form-group">
+              <label class="form-label" for="reg-name">Name</label>
+              <input class="form-input" id="reg-name" name="name" type="text" autocomplete="name" required placeholder="e.g. Shaiza Khan">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="reg-student-id">Student ID</label>
+              <input class="form-input" id="reg-student-id" name="studentId" type="text" required placeholder="e.g. 26I-3126">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="reg-email">University Email</label>
+              <input class="form-input" id="reg-email" name="email" type="email" autocomplete="email" required placeholder="e.g. student@university.edu">
+            </div>
+
+            <p class="form-note">The demo login code is <strong>2026</strong>.</p>
+
+            <button class="btn btn-primary" type="submit">Create Account</button>
+          </form>
+
+          <p class="auth-switch">Already have an account? <a href="login.html" id="to-login-link">Login</a></p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/access.js"></script>
+  <script src="../js/site.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var Access = window.UniSyncAccess;
+      var Site = window.UniSyncSite;
+
+      function getNextUrl() {
+        var params = new URLSearchParams(window.location.search);
+        var next = params.get('next');
+        if (next && !/^[a-z]+:/i.test(next) && next.indexOf('//') !== 0) {
+          return Site.resolvePath(next);
+        }
+        return '../index.html';
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        var visualEl = document.getElementById('auth-visual');
+        if (visualEl) {
+          visualEl.insertAdjacentHTML('afterbegin', Site.getCommunityIllustrationSvg());
+        }
+
+        var params = new URLSearchParams(window.location.search);
+        var nextParam = params.get('next');
+        if (nextParam) {
+          var loginLink = document.getElementById('to-login-link');
+          if (loginLink) {
+            loginLink.href = 'login.html?next=' + encodeURIComponent(nextParam);
+          }
+        }
+
+        var form = document.getElementById('register-form');
+        var msgEl = document.getElementById('register-message');
+
+        form.addEventListener('submit', function (evt) {
+          evt.preventDefault();
+          var result = Access.registerUser({
+            name: document.getElementById('reg-name').value,
+            studentId: document.getElementById('reg-student-id').value,
+            email: document.getElementById('reg-email').value
+          });
+
+          if (!result.ok) {
+            msgEl.innerHTML = '<div class="form-message is-error">' + Site.escapeHtml(result.error) + '</div>';
+            return;
+          }
+
+          msgEl.innerHTML = '<div class="form-message is-success">Account created! Redirecting…</div>';
+          window.location.href = getNextUrl();
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
