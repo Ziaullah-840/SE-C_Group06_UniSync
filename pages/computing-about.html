@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Computing Society — About | UniSync</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <style>
+    .meeting-disclosure {
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      background-color: var(--color-band);
+      overflow: hidden;
+    }
+
+    .meeting-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.8rem 1rem;
+      font: inherit;
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: var(--color-primary);
+      background-color: transparent;
+      border: 0;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .meeting-toggle:hover {
+      background-color: rgba(33, 76, 114, 0.06);
+    }
+
+    .meeting-toggle-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--color-muted);
+      flex-shrink: 0;
+    }
+
+    .meeting-toggle-chevron {
+      display: inline-block;
+      transition: transform 0.15s ease;
+    }
+
+    .meeting-toggle[aria-expanded="true"] .meeting-toggle-chevron {
+      transform: rotate(180deg);
+    }
+
+    .meeting-panel {
+      padding: 0.85rem 1rem 1rem;
+      background-color: var(--color-surface);
+      border-top: 1px solid var(--color-border);
+      font-size: 0.94rem;
+    }
+
+    .meeting-panel[hidden] {
+      display: none;
+    }
+
+    .meeting-panel p {
+      margin: 0.25rem 0;
+    }
+
+    .what-we-do-list {
+      margin: 0.25rem 0 0;
+      padding-left: 1.25rem;
+      color: var(--color-muted);
+    }
+
+    .what-we-do-list li + li {
+      margin-top: 0.35rem;
+    }
+  </style>
+</head>
+<body data-base="..">
+  <header id="site-header"></header>
+
+  <main id="main-content" tabindex="-1">
+    <section class="page-band">
+      <div class="container">
+        <h1 id="society-title">Computing Society</h1>
+        <p id="society-description">Learn basic coding and work on small projects together.</p>
+        <div class="band-actions">
+          <a class="btn btn-secondary" href="../index.html#societies">Back to societies</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="page-section" aria-labelledby="what-we-do-heading">
+      <div class="container">
+        <nav class="subnav" aria-label="Society navigation">
+          <a class="subnav-link is-active" href="computing-about.html" aria-current="page">About</a>
+          <a class="subnav-link" href="computing-events.html">Events</a>
+          <a class="subnav-link" href="computing-join.html">Join</a>
+        </nav>
+
+        <article class="card">
+          <div class="card-top">
+            <h2 class="card-title" id="what-we-do-heading">What we do</h2>
+            <span class="badge badge-open" id="society-status-badge">3 / 3 spots left</span>
+          </div>
+
+          <p class="card-desc">
+            Computing Society welcomes students of all experience levels who want a relaxed space to
+            learn basic coding and work on small projects together.
+          </p>
+
+          <ul class="what-we-do-list">
+            <li>Practise programming fundamentals step by step in beginner-friendly sessions.</li>
+            <li>Team up on small, hands-on coding projects with fellow students.</li>
+            <li>Share questions, debug together, and build confidence at your own pace.</li>
+          </ul>
+
+          <div>
+            <p class="section-subtitle" style="margin-bottom: 0.45rem;"><strong>Ways to get involved:</strong></p>
+            <div class="card-choices" id="society-choices" aria-label="Join options">
+              <span class="choice-chip">Learn to code</span>
+              <span class="choice-chip">Try a small project</span>
+            </div>
+          </div>
+
+          <div class="meeting-disclosure">
+            <button
+              type="button"
+              class="meeting-toggle"
+              id="next-meeting-toggle"
+              aria-expanded="false"
+              aria-controls="next-meeting-panel"
+            >
+              <span>Next meeting</span>
+              <span class="meeting-toggle-indicator">
+                <span id="next-meeting-state-text">Show details</span>
+                <span class="meeting-toggle-chevron" aria-hidden="true">&#9662;</span>
+              </span>
+            </button>
+
+            <div class="meeting-panel" id="next-meeting-panel" hidden>
+              <p><strong>Session:</strong> <span id="meeting-title">Code Together</span></p>
+              <p id="meeting-schedule">Tue 1 Dec 2026 · 4:00–5:00 pm · North Hall Lab 2</p>
+              <p><strong>What to bring:</strong> <span id="meeting-note">Bring a laptop if you have one.</span></p>
+              <p><strong>Availability:</strong> <span id="meeting-spots">3 of 3 spots remaining</span></p>
+            </div>
+          </div>
+
+          <div class="card-actions">
+            <a class="btn btn-primary" href="computing-events.html">See events</a>
+            <a class="btn btn-secondary" href="computing-join.html">Join Computing Society</a>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/access.js"></script>
+  <script src="../js/site.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var Data = window.UniSyncData;
+      var Access = window.UniSyncAccess;
+      var Site = window.UniSyncSite;
+
+      function syncHeaderActiveNav() {
+        var navLinks = document.querySelectorAll('#site-header .nav-list .nav-link');
+        navLinks.forEach(function (link) {
+          var label = (link.textContent || '').trim().toLowerCase();
+          var isSocieties = label === 'societies';
+          link.classList.toggle('is-active', isSocieties);
+          if (isSocieties) {
+            link.setAttribute('aria-current', 'page');
+          } else {
+            link.removeAttribute('aria-current');
+          }
+        });
+      }
+
+      function syncSocietyData() {
+        if (!Data) return;
+        var society = Data.getSocietyById('computing');
+        if (!society) return;
+
+        var titleEl = document.getElementById('society-title');
+        var descEl = document.getElementById('society-description');
+        var choicesEl = document.getElementById('society-choices');
+        var meetingTitleEl = document.getElementById('meeting-title');
+        var meetingScheduleEl = document.getElementById('meeting-schedule');
+        var meetingNoteEl = document.getElementById('meeting-note');
+        var meetingSpotsEl = document.getElementById('meeting-spots');
+        var statusBadgeEl = document.getElementById('society-status-badge');
+
+        if (titleEl) titleEl.textContent = society.name;
+        if (descEl) descEl.textContent = society.description;
+
+        if (choicesEl && Array.isArray(society.joinChoices) && Site) {
+          choicesEl.innerHTML = society.joinChoices.map(function (choice) {
+            return '<span class="choice-chip">' + Site.escapeHtml(choice) + '</span>';
+          }).join('');
+        }
+
+        if (society.event) {
+          if (meetingTitleEl) meetingTitleEl.textContent = society.event.title;
+          if (meetingScheduleEl) {
+            meetingScheduleEl.textContent =
+              society.event.date + ' · ' + society.event.time + ' · ' + society.event.location;
+          }
+          if (meetingNoteEl) meetingNoteEl.textContent = society.event.note;
+        }
+
+        if (Access && society.event) {
+          var stats = Access.getEventStats(society.event.id);
+          var profile = Access.getActiveProfile();
+          var joinedChoice = profile && profile.joins ? profile.joins[society.id] : '';
+
+          if (meetingSpotsEl) {
+            meetingSpotsEl.textContent =
+              stats.remaining + ' of ' + stats.capacity + ' spots remaining';
+          }
+
+          if (statusBadgeEl) {
+            if (joinedChoice) {
+              statusBadgeEl.className = 'badge badge-joined';
+              statusBadgeEl.textContent = 'Joined: ' + joinedChoice;
+            } else if (stats.isFull) {
+              statusBadgeEl.className = 'badge badge-full';
+              statusBadgeEl.textContent = 'Full · 0 / ' + stats.capacity + ' spots';
+            } else {
+              statusBadgeEl.className = 'badge badge-open';
+              statusBadgeEl.textContent = stats.remaining + ' / ' + stats.capacity + ' spots left';
+            }
+          }
+        }
+      }
+
+      function initMeetingToggle() {
+        var toggleBtn = document.getElementById('next-meeting-toggle');
+        var panel = document.getElementById('next-meeting-panel');
+        var stateText = document.getElementById('next-meeting-state-text');
+        if (!toggleBtn || !panel) return;
+
+        function setExpanded(expanded) {
+          toggleBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+          panel.hidden = !expanded;
+          if (stateText) {
+            stateText.textContent = expanded ? 'Hide details' : 'Show details';
+          }
+        }
+
+        toggleBtn.addEventListener('click', function () {
+          var isExpanded = toggleBtn.getAttribute('aria-expanded') === 'true';
+          setExpanded(!isExpanded);
+        });
+
+        panel.addEventListener('keydown', function (evt) {
+          if (evt.key === 'Escape') {
+            setExpanded(false);
+            toggleBtn.focus();
+          }
+        });
+      }
+
+      function initPage() {
+        syncHeaderActiveNav();
+        syncSocietyData();
+        initMeetingToggle();
+      }
+
+      window.onUniSyncSessionChange = function () {
+        syncHeaderActiveNav();
+        syncSocietyData();
+      };
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initPage);
+      } else {
+        initPage();
+      }
+    })();
+  </script>
+</body>
+</html>
